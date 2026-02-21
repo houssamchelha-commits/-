@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>القرآن الكريم | Le Saint Coran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;600&family=Scheherazade+New:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --emerald: #1a5c3a;
+    --emerald-light: #2d8653;
+    --emerald-dark: #0d3d26;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dark: #9a7730;
+    --cream: #f8f4e8;
+    --cream-dark: #ede8d5;
+    --text-dark: #1a1a1a;
+    --text-muted: #5a5a5a;
+    --glass-bg: rgba(255,255,255,0.08);
+    --glass-border: rgba(201,168,76,0.25);
+    --shadow: 0 8px 32px rgba(0,0,0,0.3);
+    --radius: 16px;
+    --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .light-mode {
+    --bg-primary: var(--cream);
+    --bg-secondary: var(--cream-dark);
+    --bg-card: rgba(255,255,255,0.75);
+    --text-primary: var(--text-dark);
+    --text-secondary: var(--text-muted);
+    --sidebar-bg: rgba(26,92,58,0.97);
+    --sidebar-text: var(--cream);
+    --header-bg: rgba(26,92,58,0.98);
+    --verse-bg: rgba(255,255,255,0.6);
+    --input-bg: rgba(255,255,255,0.8);
+  }
+  .dark-mode {
+    --bg-primary: #0e1f15;
+    --bg-secondary: #0a1710;
+    --bg-card: rgba(20,45,28,0.75);
+    --text-primary: #f0ead6;
+    --text-secondary: #a0c4a8;
+    --sidebar-bg: rgba(10,23,16,0.97);
+    --sidebar-text: #e8dfc0;
+    --header-bg: rgba(10,23,16,0.98);
+    --verse-bg: rgba(20,45,28,0.5);
+    --input-bg: rgba(30,60,40,0.7);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Amiri', serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: var(--transition);
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(26,92,58,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(201,168,76,0.1) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a84c' fill-opacity='0.04'%3E%3Cpath d='M30 0l8.66 15H21.34zM30 60l8.66-15H21.34zM0 30l15-8.66V38.66zM60 30l-15-8.66V38.66z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+  .app-container {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+  .sidebar {
+    width: 320px;
+    min-width: 320px;
+    background: var(--sidebar-bg);
+    backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    transition: var(--transition);
+    box-shadow: 4px 0 40px rgba(0,0,0,0.4);
+  }
+  html[dir="ltr"] .sidebar {
+    border-left: none;
+    border-right: 1px solid var(--glass-border);
+    box-shadow: -4px 0 40px rgba(0,0,0,0.4);
+  }
+  .sidebar-header {
+    padding: 28px 20px 16px;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    flex-shrink: 0;
+  }
+  .logo {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .logo-arabic {
+    font-family: 'Scheherazade New', serif;
+    font-size: 2rem;
+    color: var(--gold);
+    line-height: 1.2;
+    text-shadow: 0 2px 8px rgba(201,168,76,0.4);
+    display: block;
+  }
+  .logo-sub {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: rgba(201,168,76,0.7);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 4px;
+  }
+  .search-box {
+    position: relative;
+    margin-top: 8px;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 10px 16px 10px 40px;
+    background: var(--input-bg);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 25px;
+    color: var(--sidebar-text);
+    font-family: 'Amiri', serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: var(--transition);
+    backdrop-filter: blur(10px);
+  }
+  html[dir="ltr"] .search-box input {
+    padding: 10px 40px 10px 16px;
+  }
+  .search-box input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+  }
+  .search-box input::placeholder { color: rgba(201,168,76,0.5); }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(201,168,76,0.6);
+    font-size: 0.9rem;
+    pointer-events: none;
+  }
+  html[dir="ltr"] .search-icon { left: auto; right: 12px; }
+  .surah-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201,168,76,0.3) transparent;
+  }
+  .surah-list::-webkit-scrollbar { width: 4px; }
+  .surah-list::-webkit-scrollbar-track { background: transparent; }
+  .surah-list::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 2px; }
+  .surah-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: var(--transition);
+    border-right: 3px solid transparent;
+    position: relative;
+  }
+  html[dir="ltr"] .surah-item {
+    border-right: none;
+    border-left: 3px solid transparent;
+  }
+  .surah-item:hover, .surah-item.active {
+    background: rgba(201,168,76,0.1);
+    border-right-color: var(--gold);
+  }
+  html[dir="ltr"] .surah-item:hover, html[dir="ltr"] .surah-item.active {
+    border-left-color: var(--gold);
+  }
+  .surah-item.active { background: rgba(201,168,76,0.15); }
+  .surah-num {
+    width: 34px;
+    height: 34px;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35' fill='%23c9a84c' fill-opacity='0.3' stroke='%23c9a84c' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+  .surah-info { flex: 1; min-width: 0; }
+  .surah-name-ar {
+    font-family: 'Scheherazade New', serif;
+    font-size: 1.05rem;
+    color: var(--sidebar-text);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .surah-name-fr {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    color: rgba(201,168,76,0.7);
+    letter-spacing: 1px;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+  }
+  .surah-verses {
+    font-size: 0.7rem;
+    color: rgba(201,168,76,0.5);
+    font-family: 'Cinzel', serif;
+    flex-shrink: 0;
+  }
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .header {
+    background: var(--header-bg);
+    backdrop-filter: blur(20px);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .menu-btn {
+    display: none;
+    background: none;
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold);
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+  }
+  .menu-btn:hover { background: rgba(201,168,76,0.1); }
+
+  .surah-title-header {
+    display: flex;
+    flex-direction: column;
+  }
+  .surah-title-ar {
+    font-family: 'Scheherazade New', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .surah-title-fr {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: rgba(201,168,76,0.6);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .header-controls { display: flex; align-items: center; gap: 12px; }
+  .btn-control {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(201,168,76,0.35);
+    background: rgba(201,168,76,0.08);
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn-control:hover {
+    background: rgba(201,168,76,0.2);
+    box-shadow: 0 0 20px rgba(201,168,76,0.2);
+  }
+  .btn-control.active { background: rgba(201,168,76,0.25); }
+  .verses-area {
+    flex: 1;
+    padding: 40px 48px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .bismillah {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 24px;
+    background: var(--verse-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    animation: fadeInDown 0.6s ease;
+  }
+  .bismillah-text {
+    font-family: 'Scheherazade New', serif;
+    font-size: 2.2rem;
+    color: var(--gold);
+    text-shadow: 0 2px 12px rgba(201,168,76,0.3);
+  }
+  .verse-card {
+    background: var(--verse-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 16px;
+    position: relative;
+    transition: var(--transition);
+    animation: fadeInUp 0.5s ease both;
+  }
+  .verse-card:hover {
+    border-color: rgba(201,168,76,0.5);
+    box-shadow: 0 8px 32px rgba(201,168,76,0.1);
+    transform: translateY(-1px);
+  }
+  .verse-number {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 40px;
+    height: 40px;
+    background: var(--gold);
+    border-radius: var(--radius) 0 var(--radius) 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--emerald-dark);
+    font-weight: 700;
+  }
+  html[dir="ltr"] .verse-number {
+    left: auto;
+    right: -1px;
+    border-radius: 0 var(--radius) 0 var(--radius);
+  }
+  .verse-text {
+    font-family: 'Scheherazade New', serif;
+    font-size: 1.7rem;
+    line-height: 2.2;
+    color: var(--text-primary);
+    text-align: right;
+    padding-right: 8px;
+  }
+  html[dir="ltr"] .verse-text {
+    text-align: right;
+    direction: rtl;
+  }
+  .surah-info-banner {
+    background: linear-gradient(135deg, rgba(26,92,58,0.3), rgba(201,168,76,0.15));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 24px 32px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    animation: fadeInDown 0.5s ease;
+  }
+  .surah-info-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .surah-name-big {
+    font-family: 'Scheherazade New', serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+  }
+  .surah-name-french {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    color: rgba(201,168,76,0.7);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .surah-meta { 
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    text-align: left;
+  }
+  .meta-badge {
+    padding: 4px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(201,168,76,0.35);
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: rgba(201,168,76,0.8);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .welcome-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+    animation: fadeIn 0.8s ease;
+  }
+  .welcome-emblem {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 24px;
+    opacity: 0.6;
+  }
+  .welcome-title {
+    font-family: 'Scheherazade New', serif;
+    font-size: 3rem;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .welcome-sub {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    color: rgba(201,168,76,0.5);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .audio-bar {
+    background: var(--header-bg);
+    border-top: 1px solid var(--glass-border);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .audio-bar audio { flex: 1; height: 36px; filter: sepia(0.5) hue-rotate(100deg) brightness(0.9); }
+  .audio-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: rgba(201,168,76,0.6);
+    letter-spacing: 1px;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 60px;
+    color: var(--gold);
+  }
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid rgba(201,168,76,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .loading-text {
+    font-family: 'Scheherazade New', serif;
+    font-size: 1.2rem;
+    opacity: 0.7;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 149;
+    backdrop-filter: blur(4px);
+  }
+  @media (max-width: 768px) {
+    .sidebar {
+      position: fixed;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 150;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+      width: 300px;
+      min-width: 300px;
+    }
+    html[dir="ltr"] .sidebar {
+      right: auto;
+      left: 0;
+      transform: translateX(-100%);
+    }
+    .sidebar.open { transform: translateX(0); }
+    html[dir="ltr"] .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.visible { display: block; }
+    .menu-btn { display: flex; }
+    .verses-area { padding: 24px 20px; }
+    .header { padding: 12px 20px; }
+    .surah-info-banner { flex-direction: column; align-items: flex-start; }
+    .verse-text { font-size: 1.4rem; }
+    .btn-control span.label-text { display: none; }
+    .audio-bar { padding: 10px 16px; }
+  }
+  .main-content { scrollbar-width: thin; scrollbar-color: rgba(201,168,76,0.2) transparent; }
+</style>
+</head>
+<body class="light-mode">
+<div class="app-container">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-arabic">القرآن الكريم</span>
+        <span class="logo-sub" data-ar="الكتاب المقدس الإسلامي" data-fr="Le Saint Livre de l'Islam">الكتاب المقدس الإسلامي</span>
+      </div>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" data-placeholder-ar="ابحث عن سورة..." data-placeholder-fr="Rechercher une sourate..." placeholder="ابحث عن سورة...">
+      </div>
+    </div>
+    <div class="surah-list" id="surahList">
+      <div class="loading"><div class="spinner"></div><div class="loading-text" data-ar="جاري التحميل..." data-fr="Chargement...">جاري التحميل...</div></div>
+    </div>
+  </aside>
+  <main class="main-content" id="mainContent">
+    <header class="header">
+      <div class="header-left">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <div class="surah-title-header" id="headerTitle">
+          <span class="surah-title-ar" data-ar="اختر سورة" data-fr="Choisir une sourate">اختر سورة</span>
+          <span class="surah-title-fr"></span>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="btn-control" id="langToggle" onclick="toggleLang()">
+          <span id="langIcon">🌐</span>
+          <span id="langLabel">FR</span>
+        </button>
+        <button class="btn-control" id="themeToggle" onclick="toggleTheme()">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+    <div class="verses-area" id="versesArea">
+      <div class="welcome-screen" id="welcomeScreen">
+        <svg class="welcome-emblem" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="g"><stop offset="0%" stop-color="#e8c97a"/><stop offset="100%" stop-color="#9a7730"/></radialGradient></defs>
+          <path fill="url(#g)" d="M100 10 L118 55 L165 45 L138 85 L160 128 L115 112 L100 155 L85 112 L40 128 L62 85 L35 45 L82 55 Z"/>
+          <circle cx="100" cy="100" r="30" fill="none" stroke="url(#g)" stroke-width="2" opacity="0.5"/>
+        </svg>
+        <div class="welcome-title" data-ar="بسم الله الرحمن الرحيم" data-fr="Au nom d'Allah">بسم الله الرحمن الرحيم</div>
+        <div class="welcome-sub" data-ar="اختر سورة من القائمة" data-fr="Sélectionnez une sourate dans la liste">اختر سورة من القائمة</div>
+      </div>
+    </div>
+    <div class="audio-bar" id="audioBar" style="display:none">
+      <span class="audio-label" data-ar="تلاوة" data-fr="Récitation">تلاوة</span>
+      <audio controls id="audioPlayer"></audio>
+    </div>
+  </main>
+</div>
+<script>
+const SURAHS_META = [
+  {id:1,ar:"الفاتحة",fr:"L'Ouverture",verses:7,type:"mecquoise"},
+  {id:2,ar:"البقرة",fr:"La Vache",verses:286,type:"médinoise"},
+  {id:3,ar:"آل عمران",fr:"La Famille d'Imran",verses:200,type:"médinoise"},
+  {id:4,ar:"النساء",fr:"Les Femmes",verses:176,type:"médinoise"},
+  {id:5,ar:"المائدة",fr:"La Table Servie",verses:120,type:"médinoise"},
+  {id:6,ar:"الأنعام",fr:"Les Bestiaux",verses:165,type:"mecquoise"},
+  {id:7,ar:"الأعراف",fr:"Les Hauteurs",verses:206,type:"mecquoise"},
+  {id:8,ar:"الأنفال",fr:"Le Butin",verses:75,type:"médinoise"},
+  {id:9,ar:"التوبة",fr:"Le Repentir",verses:129,type:"médinoise"},
+  {id:10,ar:"يونس",fr:"Jonas",verses:109,type:"mecquoise"},
+  {id:11,ar:"هود",fr:"Houd",verses:123,type:"mecquoise"},
+  {id:12,ar:"يوسف",fr:"Joseph",verses:111,type:"mecquoise"},
+  {id:13,ar:"الرعد",fr:"Le Tonnerre",verses:43,type:"médinoise"},
+  {id:14,ar:"إبراهيم",fr:"Abraham",verses:52,type:"mecquoise"},
+  {id:15,ar:"الحجر",fr:"Al-Hijr",verses:99,type:"mecquoise"},
+  {id:16,ar:"النحل",fr:"Les Abeilles",verses:128,type:"mecquoise"},
+  {id:17,ar:"الإسراء",fr:"Le Voyage Nocturne",verses:111,type:"mecquoise"},
+  {id:18,ar:"الكهف",fr:"La Caverne",verses:110,type:"mecquoise"},
+  {id:19,ar:"مريم",fr:"Marie",verses:98,type:"mecquoise"},
+  {id:20,ar:"طه",fr:"Taha",verses:135,type:"mecquoise"},
+  {id:21,ar:"الأنبياء",fr:"Les Prophètes",verses:112,type:"mecquoise"},
+  {id:22,ar:"الحج",fr:"Le Pèlerinage",verses:78,type:"médinoise"},
+  {id:23,ar:"المؤمنون",fr:"Les Croyants",verses:118,type:"mecquoise"},
+  {id:24,ar:"النور",fr:"La Lumière",verses:64,type:"médinoise"},
+  {id:25,ar:"الفرقان",fr:"Le Discernement",verses:77,type:"mecquoise"},
+  {id:26,ar:"الشعراء",fr:"Les Poètes",verses:227,type:"mecquoise"},
+  {id:27,ar:"النمل",fr:"Les Fourmis",verses:93,type:"mecquoise"},
+  {id:28,ar:"القصص",fr:"Le Récit",verses:88,type:"mecquoise"},
+  {id:29,ar:"العنكبوت",fr:"L'Araignée",verses:69,type:"mecquoise"},
+  {id:30,ar:"الروم",fr:"Les Romains",verses:60,type:"mecquoise"},
+  {id:31,ar:"لقمان",fr:"Luqman",verses:34,type:"mecquoise"},
+  {id:32,ar:"السجدة",fr:"La Prosternation",verses:30,type:"mecquoise"},
+  {id:33,ar:"الأحزاب",fr:"Les Coalisés",verses:73,type:"médinoise"},
+  {id:34,ar:"سبإ",fr:"Saba",verses:54,type:"mecquoise"},
+  {id:35,ar:"فاطر",fr:"Le Créateur",verses:45,type:"mecquoise"},
+  {id:36,ar:"يس",fr:"Yasin",verses:83,type:"mecquoise"},
+  {id:37,ar:"الصافات",fr:"Les Rangés en Rangs",verses:182,type:"mecquoise"},
+  {id:38,ar:"ص",fr:"Sad",verses:88,type:"mecquoise"},
+  {id:39,ar:"الزمر",fr:"Les Groupes",verses:75,type:"mecquoise"},
+  {id:40,ar:"غافر",fr:"Le Pardonneur",verses:85,type:"mecquoise"},
+  {id:41,ar:"فصلت",fr:"Expliquées en Détail",verses:54,type:"mecquoise"},
+  {id:42,ar:"الشورى",fr:"La Consultation",verses:53,type:"mecquoise"},
+  {id:43,ar:"الزخرف",fr:"Les Ornements",verses:89,type:"mecquoise"},
+  {id:44,ar:"الدخان",fr:"La Fumée",verses:59,type:"mecquoise"},
+  {id:45,ar:"الجاثية",fr:"L'Agenouillée",verses:37,type:"mecquoise"},
+  {id:46,ar:"الأحقاف",fr:"Les Dunes",verses:35,type:"mecquoise"},
+  {id:47,ar:"محمد",fr:"Muhammad",verses:38,type:"médinoise"},
+  {id:48,ar:"الفتح",fr:"La Victoire",verses:29,type:"médinoise"},
+  {id:49,ar:"الحجرات",fr:"Les Appartements",verses:18,type:"médinoise"},
+  {id:50,ar:"ق",fr:"Qaf",verses:45,type:"mecquoise"},
+  {id:51,ar:"الذاريات",fr:"Les Vents Dispersants",verses:60,type:"mecquoise"},
+  {id:52,ar:"الطور",fr:"Le Mont Sinaï",verses:49,type:"mecquoise"},
+  {id:53,ar:"النجم",fr:"L'Étoile",verses:62,type:"mecquoise"},
+  {id:54,ar:"القمر",fr:"La Lune",verses:55,type:"mecquoise"},
+  {id:55,ar:"الرحمن",fr:"Le Tout Miséricordieux",verses:78,type:"médinoise"},
+  {id:56,ar:"الواقعة",fr:"L'Événement",verses:96,type:"mecquoise"},
+  {id:57,ar:"الحديد",fr:"Le Fer",verses:29,type:"médinoise"},
+  {id:58,ar:"المجادلة",fr:"La Femme qui Dispute",verses:22,type:"médinoise"},
+  {id:59,ar:"الحشر",fr:"L'Exode",verses:24,type:"médinoise"},
+  {id:60,ar:"الممتحنة",fr:"La Femme Éprouvée",verses:13,type:"médinoise"},
+  {id:61,ar:"الصف",fr:"Le Rang",verses:14,type:"médinoise"},
+  {id:62,ar:"الجمعة",fr:"Le Vendredi",verses:11,type:"médinoise"},
+  {id:63,ar:"المنافقون",fr:"Les Hypocrites",verses:11,type:"médinoise"},
+  {id:64,ar:"التغابن",fr:"La Mutuelle Tromperie",verses:18,type:"médinoise"},
+  {id:65,ar:"الطلاق",fr:"Le Divorce",verses:12,type:"médinoise"},
+  {id:66,ar:"التحريم",fr:"L'Interdiction",verses:12,type:"médinoise"},
+  {id:67,ar:"الملك",fr:"La Royauté",verses:30,type:"mecquoise"},
+  {id:68,ar:"القلم",fr:"La Plume",verses:52,type:"mecquoise"},
+  {id:69,ar:"الحاقة",fr:"La Réalité",verses:52,type:"mecquoise"},
+  {id:70,ar:"المعارج",fr:"Les Voies d'Ascension",verses:44,type:"mecquoise"},
+  {id:71,ar:"نوح",fr:"Noé",verses:28,type:"mecquoise"},
+  {id:72,ar:"الجن",fr:"Les Djinns",verses:28,type:"mecquoise"},
+  {id:73,ar:"المزمل",fr:"L'Enveloppé",verses:20,type:"mecquoise"},
+  {id:74,ar:"المدثر",fr:"Le Revêtu d'un Manteau",verses:56,type:"mecquoise"},
+  {id:75,ar:"القيامة",fr:"La Résurrection",verses:40,type:"mecquoise"},
+  {id:76,ar:"الإنسان",fr:"L'Homme",verses:31,type:"médinoise"},
+  {id:77,ar:"المرسلات",fr:"Les Envoyés",verses:50,type:"mecquoise"},
+  {id:78,ar:"النبإ",fr:"La Nouvelle",verses:40,type:"mecquoise"},
+  {id:79,ar:"النازعات",fr:"Les Arracheurs",verses:46,type:"mecquoise"},
+  {id:80,ar:"عبس",fr:"Il Fronça les Sourcils",verses:42,type:"mecquoise"},
+  {id:81,ar:"التكوير",fr:"L'Enroulement",verses:29,type:"mecquoise"},
+  {id:82,ar:"الانفطار",fr:"La Déchirure",verses:19,type:"mecquoise"},
+  {id:83,ar:"المطففين",fr:"Les Fraudeurs",verses:36,type:"mecquoise"},
+  {id:84,ar:"الانشقاق",fr:"La Déchirure du Ciel",verses:25,type:"mecquoise"},
+  {id:85,ar:"البروج",fr:"Les Constellations",verses:22,type:"mecquoise"},
+  {id:86,ar:"الطارق",fr:"L'Astre Nocturne",verses:17,type:"mecquoise"},
+  {id:87,ar:"الأعلى",fr:"Le Très-Haut",verses:19,type:"mecquoise"},
+  {id:88,ar:"الغاشية",fr:"L'Enveloppante",verses:26,type:"mecquoise"},
+  {id:89,ar:"الفجر",fr:"L'Aube",verses:30,type:"mecquoise"},
+  {id:90,ar:"البلد",fr:"La Cité",verses:20,type:"mecquoise"},
+  {id:91,ar:"الشمس",fr:"Le Soleil",verses:15,type:"mecquoise"},
+  {id:92,ar:"الليل",fr:"La Nuit",verses:21,type:"mecquoise"},
+  {id:93,ar:"الضحى",fr:"Le Matin",verses:11,type:"mecquoise"},
+  {id:94,ar:"الشرح",fr:"L'Ouverture du Cœur",verses:8,type:"mecquoise"},
+  {id:95,ar:"التين",fr:"Le Figuier",verses:8,type:"mecquoise"},
+  {id:96,ar:"العلق",fr:"L'Adhérence",verses:19,type:"mecquoise"},
+  {id:97,ar:"القدر",fr:"La Nuit du Destin",verses:5,type:"mecquoise"},
+  {id:98,ar:"البينة",fr:"La Preuve Évidente",verses:8,type:"médinoise"},
+  {id:99,ar:"الزلزلة",fr:"Le Séisme",verses:8,type:"médinoise"},
+  {id:100,ar:"العاديات",fr:"Les Chevaux Fougueux",verses:11,type:"mecquoise"},
+  {id:101,ar:"القارعة",fr:"Le Fracas",verses:11,type:"mecquoise"},
+  {id:102,ar:"التكاثر",fr:"L'Accumulation",verses:8,type:"mecquoise"},
+  {id:103,ar:"العصر",fr:"L'Après-midi",verses:3,type:"mecquoise"},
+  {id:104,ar:"الهمزة",fr:"Le Calomniateur",verses:9,type:"mecquoise"},
+  {id:105,ar:"الفيل",fr:"L'Éléphant",verses:5,type:"mecquoise"},
+  {id:106,ar:"قريش",fr:"Quraych",verses:4,type:"mecquoise"},
+  {id:107,ar:"الماعون",fr:"Les Ustensiles",verses:7,type:"mecquoise"},
+  {id:108,ar:"الكوثر",fr:"L'Abondance",verses:3,type:"mecquoise"},
+  {id:109,ar:"الكافرون",fr:"Les Mécréants",verses:6,type:"mecquoise"},
+  {id:110,ar:"النصر",fr:"Le Secours",verses:3,type:"médinoise"},
+  {id:111,ar:"المسد",fr:"Les Fibres",verses:5,type:"mecquoise"},
+  {id:112,ar:"الإخلاص",fr:"Le Monothéisme Pur",verses:4,type:"mecquoise"},
+  {id:113,ar:"الفلق",fr:"L'Aube Naissante",verses:5,type:"mecquoise"},
+  {id:114,ar:"الناس",fr:"Les Hommes",verses:6,type:"mecquoise"}
+];
+let currentLang = 'ar';
+let isDark = false;
+let currentSurahId = null;
+let quranData = null;
+async function fetchSurah(surahNum) {
+  const url = `https://api.alquran.cloud/v1/surah/${surahNum}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('API error');
+  const data = await res.json();
+  return data.data.ayahs.map(a => ({number: a.numberInSurah, text: a.text}));
+}
+function init() {
+  renderSurahList(SURAHS_META);
+  document.getElementById('searchInput').addEventListener('input', e => {
+    const q = e.target.value.toLowerCase().trim();
+    const filtered = SURAHS_META.filter(s =>
+      s.ar.includes(q) || s.fr.toLowerCase().includes(q) || String(s.id).includes(q)
+    );
+    renderSurahList(filtered);
+  });
+  document.getElementById('menuBtn').addEventListener('click', toggleSidebar);
+  document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
+}
+function renderSurahList(surahs) {
+  const list = document.getElementById('surahList');
+  if (!surahs.length) {
+    list.innerHTML = `<div style="text-align:center;padding:32px;color:rgba(201,168,76,0.5);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:1px">${currentLang==='ar'?'لا توجد نتائج':'Aucun résultat'}</div>`;
+    return;
+  }
+  list.innerHTML = surahs.map(s => `
+    <div class="surah-item${currentSurahId===s.id?' active':''}" onclick="loadSurah(${s.id})">
+      <div class="surah-num">${s.id}</div>
+      <div class="surah-info">
+        <span class="surah-name-ar">${s.ar}</span>
+        <span class="surah-name-fr">${s.fr}</span>
+      </div>
+      <span class="surah-verses">${s.verses}${currentLang==='ar'?' آية':' v.'}</span>
+    </div>
+  `).join('');
+}
+async function loadSurah(id) {
+  if (currentSurahId === id) { closeSidebar(); return; }
+  currentSurahId = id;
+  const meta = SURAHS_META.find(s => s.id === id);
+  document.querySelectorAll('.surah-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.surah-item').forEach(el => {
+    if (el.onclick.toString().includes(`(${id})`)) el.classList.add('active');
+  });
+  const headerTitle = document.getElementById('headerTitle');
+  headerTitle.querySelector('.surah-title-ar').textContent = meta.ar;
+  headerTitle.querySelector('.surah-title-fr').textContent = meta.fr;
+  const area = document.getElementById('versesArea');
+  area.innerHTML = `<div class="loading"><div class="spinner"></div><div class="loading-text">${currentLang==='ar'?'جاري التحميل...':'Chargement...'}</div></div>`;
+  try {
+    const verses = await fetchSurah(id);
+    renderSurah(meta, verses);
+  } catch(e) {
+    area.innerHTML = `<div class="loading" style="color:#e07;">
+      <div style="font-size:2rem">⚠️</div>
+      <div style="font-family:'Cinzel',serif;font-size:0.8rem;letter-spacing:1px">${currentLang==='ar'?'خطأ في التحميل - تحقق من الاتصال':'Erreur de chargement - Vérifiez la connexion'}</div>
+    </div>`;
+  }
+  closeSidebar();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function renderSurah(meta, verses) {
+  const area = document.getElementById('versesArea');
+  const hasBismillah = meta.id !== 1 && meta.id !== 9;
+  const bismillahHtml = hasBismillah ? `
+    <div class="bismillah">
+      <div class="bismillah-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    </div>` : '';
+  const versesHtml = verses.map((v, i) => `
+    <div class="verse-card" style="animation-delay:${Math.min(i * 0.04, 1)}s">
+      <div class="verse-number">${v.number}</div>
+      <div class="verse-text">${v.text}</div>
+    </div>
+  `).join('');
+  area.innerHTML = `
+    <div class="surah-info-banner">
+      <div class="surah-info-main">
+        <span class="surah-name-big">${meta.ar}</span>
+        <span class="surah-name-french">${meta.fr}</span>
+      </div>
+      <div class="surah-meta">
+        <span class="meta-badge">${currentLang==='ar'?meta.type.replace('mecquoise','مكية').replace('médinoise','مدنية'):meta.type}</span>
+        <span class="meta-badge">${meta.verses} ${currentLang==='ar'?'آية':'versets'}</span>
+        <span class="meta-badge">${currentLang==='ar'?'رقم':'Sourate'} ${meta.id}</span>
+      </div>
+    </div>
+    ${bismillahHtml}
+    ${versesHtml}
+  `;
+  const audioBar = document.getElementById('audioBar');
+  const audioPlayer = document.getElementById('audioPlayer');
+  const surahFormatted = String(meta.id).padStart(3, '0');
+  audioPlayer.src = `https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee/${surahFormatted}.mp3`;
+  audioBar.style.display = 'flex';
+}
+function toggleLang() {
+  currentLang = currentLang === 'ar' ? 'fr' : 'ar';
+  const isAr = currentLang === 'ar';
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+  document.getElementById('langLabel').textContent = isAr ? 'FR' : 'AR';
+  document.querySelectorAll('[data-ar]').forEach(el => {
+    el.textContent = isAr ? el.dataset.ar : el.dataset.fr;
+  });
+  document.querySelectorAll('[data-placeholder-ar]').forEach(el => {
+    el.placeholder = isAr ? el.dataset.placeholderAr : el.dataset.placeholderFr;
+  });
+  renderSurahList(SURAHS_META);
+  if (currentSurahId) loadSurah(currentSurahId);
+}
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('dark-mode', isDark);
+  document.body.classList.toggle('light-mode', !isDark);
+  document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('visible');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('visible');
+}
+init();
+</script>
+</body>
+</html>
